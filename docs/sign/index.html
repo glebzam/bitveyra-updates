@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1320">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Подпись">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="sign.css"><title>Подпись BitVeyra OS</title></head>
+<body><main>
+<h1>Подпись релиза</h1>
+<p id="message" role="status" hidden></p>
+
+<section id="setup" hidden>
+<h2>Добавьте ключ</h2>
+<p>Это нужно один раз. Ключ останется в этом браузере и никуда не отправится.</p>
+<p>На iPhone сначала добавьте страницу на экран «Домой» и откройте её оттуда. Иначе Safari может удалить ключ.</p>
+<label class="button" for="file">Выбрать файл ключа</label><input id="file" type="file">
+</section>
+
+<section id="ask" hidden>
+<h2>Вставьте ссылку на релиз</h2>
+<textarea id="link" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ссылка на релиз"></textarea>
+<button id="open" type="button">Открыть релиз</button>
+</section>
+
+<section id="release" hidden>
+<h2 id="version"></h2>
+<p id="notes"></p>
+<dl><dt>Канал</dt><dd id="channel"></dd><dt>Размер</dt><dd id="size"></dd><dt id="floorName">Запрет версий ниже</dt><dd id="floor"></dd><dt>SHA-256 пакета</dt><dd id="hash"></dd></dl>
+<button id="sign" type="button">Подписать</button>
+<button id="other" class="plain" type="button">Другой релиз</button>
+</section>
+
+<section id="done" hidden>
+<h2>Готово</h2>
+<p>Скопируйте подпись и вставьте её в чат. В ней нет ключа.</p>
+<textarea id="result" rows="6" readonly aria-label="Подпись"></textarea>
+<button id="copy" type="button">Скопировать подпись</button>
+</section>
+
+<footer id="keyRow" hidden><span>Ключ добавлен</span><button id="forget" class="plain" type="button">Удалить ключ</button></footer>
+</main><script src="sign.js"></script></body></html>
