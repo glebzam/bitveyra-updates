@@ -1,0 +1,4 @@
+*.tar.gz binary
+*.zip binary
+docs/updates/*.json -text
+docs/beta-updates/*.json -text

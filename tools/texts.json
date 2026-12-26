@@ -1,0 +1,313 @@
+{
+ "ui": {
+  "title": {
+   "ru": "Релизы BitVeyra OS",
+   "en": "BitVeyra OS releases",
+   "pl": "Wydania BitVeyra OS",
+   "de": "BitVeyra OS – Versionen"
+  },
+  "intro": {
+   "ru": "История подписанных обновлений игровой системы для Raspberry Pi. Установить новую или предыдущую версию можно из настроек консоли.",
+   "en": "Signed update history for the Raspberry Pi gaming system. Install a new or previous version from console settings.",
+   "pl": "Historia podpisanych aktualizacji systemu gier na Raspberry Pi. Nową lub poprzednią wersję zainstalujesz w ustawieniach konsoli.",
+   "de": "Signierter Update-Verlauf des Spielesystems für Raspberry Pi. Neue oder frühere Versionen lassen sich in den Konsoleneinstellungen installieren."
+  },
+  "manifest": {
+   "ru": "Подписанный манифест",
+   "en": "Signed manifest",
+   "pl": "Podpisany manifest",
+   "de": "Signiertes Manifest"
+  },
+  "note": {
+   "ru": "Это пакеты оболочки, не загрузочные образы microSD. Версия 0.3.0 была первым прототипом без подписанного канала и недоступна для отката.",
+   "en": "These are shell packages, not bootable microSD images. Version 0.3.0 was the first prototype without a signed channel and is not offered for rollback.",
+   "pl": "To pakiety interfejsu, a nie obrazy rozruchowe microSD. Wersja 0.3.0 była pierwszym prototypem bez podpisanego kanału i nie jest dostępna do przywrócenia.",
+   "de": "Dies sind Oberflächenpakete, keine bootfähigen microSD-Abbilder. Version 0.3.0 war der erste Prototyp ohne signierten Kanal und ist nicht zum Zurücksetzen verfügbar."
+  },
+  "feed": {
+   "ru": "Манифест последнего релиза",
+   "en": "Latest release manifest",
+   "pl": "Manifest najnowszego wydania",
+   "de": "Manifest der aktuellen Version"
+  },
+  "history": {
+   "ru": "Архив подписей",
+   "en": "Signed release archive",
+   "pl": "Archiwum podpisanych wydań",
+   "de": "Signiertes Versionsarchiv"
+  },
+  "sandbox": {
+   "ru": "Тест песочницы на Raspberry Pi. Распакуйте архив и выполните из распакованной папки без sudo:",
+   "en": "Game sandbox test for Raspberry Pi. Extract the archive and run from the extracted folder without sudo:",
+   "pl": "Test izolacji gier na Raspberry Pi. Rozpakuj archiwum i uruchom polecenie w rozpakowanym folderze bez sudo:",
+   "de": "Sandbox-Test für Raspberry Pi. Entpacke das Archiv und führe im entpackten Ordner ohne sudo aus:"
+  },
+  "sandboxDownload": {
+   "ru": "Скачать тестовый ZIP",
+   "en": "Download test ZIP",
+   "pl": "Pobierz testowy ZIP",
+   "de": "Test-ZIP herunterladen"
+  },
+  "stable": {
+   "ru": "Стабильный канал",
+   "en": "Stable channel",
+   "pl": "Kanał stabilny",
+   "de": "Stabiler Kanal"
+  },
+  "beta": {
+   "ru": "Бета-канал",
+   "en": "Beta channel",
+   "pl": "Kanał beta",
+   "de": "Beta-Kanal"
+  },
+  "betaBadge": {
+   "ru": "Бета",
+   "en": "Beta",
+   "pl": "Beta",
+   "de": "Beta"
+  },
+  "latest": {
+   "ru": "Последний релиз",
+   "en": "Latest release",
+   "pl": "Najnowsze wydanie",
+   "de": "Aktuelle Version"
+  },
+  "betaFeed": {
+   "ru": "Манифест последней беты",
+   "en": "Latest beta manifest",
+   "pl": "Manifest najnowszej wersji beta",
+   "de": "Manifest der aktuellen Beta"
+  }
+ },
+ "releases": {
+  "0.5.9": {
+   "notes": {
+    "ru": [
+     "Игры идут с правильной скоростью.",
+     "Картинка эмуляторов растягивается на весь экран.",
+     "Консоль получает обновления с нового сайта."
+    ],
+    "en": [
+     "Games run at the correct speed.",
+     "Emulator picture is scaled to the full screen.",
+     "The console gets updates from the new site."
+    ],
+    "pl": [
+     "Gry działają z właściwą szybkością.",
+     "Obraz emulatorów jest skalowany na cały ekran.",
+     "Konsola pobiera aktualizacje z nowej strony."
+    ],
+    "de": [
+     "Spiele laufen mit der richtigen Geschwindigkeit.",
+     "Das Emulatorbild wird auf den ganzen Bildschirm skaliert.",
+     "Die Konsole lädt Updates von der neuen Website."
+    ]
+   }
+  },
+  "0.5.7": {
+   "notes": {
+    "ru": [
+     "Для NES уменьшено разрешение вложенного экрана до 640×480: тест скорости на Raspberry Pi 3B."
+    ],
+    "en": [
+     "The nested screen for NES games is reduced to 640×480: a speed test on Raspberry Pi 3B."
+    ],
+    "pl": [
+     "Ekran wewnętrzny dla gier NES zmniejszono do 640×480: test szybkości na Raspberry Pi 3B."
+    ],
+    "de": [
+     "Der verschachtelte Bildschirm für NES-Spiele ist auf 640×480 verkleinert: Geschwindigkeitstest auf dem Raspberry Pi 3B."
+    ]
+   }
+  },
+  "0.5.6": {
+   "notes": {
+    "ru": [
+     "Исправлен запуск игр, привязанных к резервной копии BitVeyra."
+    ],
+    "en": [
+     "Fixed launching games linked to a BitVeyra backup."
+    ],
+    "pl": [
+     "Naprawiono uruchamianie gier powiązanych z kopią zapasową BitVeyra."
+    ],
+    "de": [
+     "Start von Spielen korrigiert, die mit einer BitVeyra-Sicherung verknüpft sind."
+    ]
+   }
+  },
+  "0.5.5": {
+   "notes": {
+    "ru": [
+     "Для запуска игр больше не требуется xdpyinfo. Сообщения называют недостающий компонент."
+    ],
+    "en": [
+     "Games no longer need xdpyinfo to start. Messages name the missing component."
+    ],
+    "pl": [
+     "Gry nie wymagają już xdpyinfo. Komunikaty podają brakujący składnik."
+    ],
+    "de": [
+     "Spiele benötigen kein xdpyinfo mehr. Meldungen nennen die fehlende Komponente."
+    ]
+   }
+  },
+  "0.5.4": {
+   "notes": {
+    "ru": [
+     "Тест песочницы для игр. Звук отключён, графика программная."
+    ],
+    "en": [
+     "Game sandbox test. Sound is off and graphics use software rendering."
+    ],
+    "pl": [
+     "Test izolacji gier. Dźwięk wyłączony, grafika renderowana programowo."
+    ],
+    "de": [
+     "Sandbox-Test für Spiele. Ton ist aus, Grafik wird per Software berechnet."
+    ]
+   }
+  },
+  "0.5.3": {
+   "notes": {
+    "ru": [
+     "В меню обновлений появилась отдельная проверка бета-версий."
+    ],
+    "en": [
+     "The update menu now offers a separate beta check."
+    ],
+    "pl": [
+     "W menu aktualizacji można sprawdzić wersje beta."
+    ],
+    "de": [
+     "Das Update-Menü bietet eine separate Beta-Prüfung."
+    ]
+   }
+  },
+  "0.5.2": {
+   "date": "2026-12-20",
+   "notes": {
+    "ru": [
+     "Сенсорное меню: выбор касанием и прокрутка пальцем.",
+     "Экранная клавиатура для ссылок на игры.",
+     "Тач-управление в Veyra Courier."
+    ],
+    "en": [
+     "Touch menu: tap to select, swipe to scroll.",
+     "On-screen keyboard for game links.",
+     "Touch controls in Veyra Courier."
+    ],
+    "pl": [
+     "Menu dotykowe: wybór i przewijanie palcem.",
+     "Klawiatura ekranowa do linków do gier.",
+     "Sterowanie dotykowe w Veyra Courier."
+    ],
+    "de": [
+     "Touch-Menü: Antippen und Wischen zum Scrollen.",
+     "Bildschirmtastatur für Spielelinks.",
+     "Touch-Steuerung in Veyra Courier."
+    ]
+   }
+  },
+  "0.5.1": {
+   "date": "2026-12-20",
+   "notes": {
+    "ru": [
+     "Защита библиотеки и поиск пропавших игр.",
+     "Каталог бесплатных игр и прямая HTTPS-ссылка.",
+     "Крупные кнопки настроек с прокруткой."
+    ],
+    "en": [
+     "Library protection and missing-game recovery.",
+     "Free games catalog and direct HTTPS links.",
+     "Large settings buttons with scrolling."
+    ],
+    "pl": [
+     "Ochrona biblioteki i odzyskiwanie brakujących gier.",
+     "Katalog darmowych gier i bezpośrednie linki HTTPS.",
+     "Duże przyciski i przewijanie ustawień."
+    ],
+    "de": [
+     "Bibliotheksschutz und Suche nach fehlenden Spielen.",
+     "Kostenloser Spielekatalog und direkte HTTPS-Links.",
+     "Große Einstellungsbuttons mit Scrollen."
+    ]
+   }
+  },
+  "0.5.0": {
+   "date": "2026-12-20",
+   "notes": {
+    "ru": [
+     "Русский, английский, польский и немецкий языки.",
+     "Выбор предыдущей версии из настроек консоли.",
+     "Локальный откат и проверяемые пакеты из архива."
+    ],
+    "en": [
+     "Russian, English, Polish and German.",
+     "Select a previous release in console settings.",
+     "Offline factory rollback and verified archive downloads."
+    ],
+    "pl": [
+     "Język rosyjski, angielski, polski i niemiecki.",
+     "Wybór poprzedniej wersji w ustawieniach konsoli.",
+     "Przywracanie offline i zweryfikowane pakiety z archiwum."
+    ],
+    "de": [
+     "Russisch, Englisch, Polnisch und Deutsch.",
+     "Frühere Version in den Konsoleneinstellungen auswählen.",
+     "Offline-Werksversion und geprüfte Archivpakete."
+    ]
+   }
+  },
+  "0.4.1": {
+   "date": "2026-12-20",
+   "notes": {
+    "ru": [
+     "Исправлено распознавание USB-разделов.",
+     "Автоматический импорт ROM из корня флешки и подпапок.",
+     "Безопасное копирование без перезаписи игр."
+    ],
+    "en": [
+     "Fixed USB partition detection.",
+     "Automatic ROM import from drive root and folders.",
+     "Safe copying without replacing games."
+    ],
+    "pl": [
+     "Poprawiono wykrywanie partycji USB.",
+     "Automatyczny import ROM z folderów i katalogu głównego.",
+     "Kopiowanie bez nadpisywania gier."
+    ],
+    "de": [
+     "USB-Partitionserkennung korrigiert.",
+     "ROM-Import aus Stammverzeichnis und Unterordnern.",
+     "Sicheres Kopieren ohne Überschreiben der Spiele."
+    ]
+   }
+  },
+  "0.4.0": {
+   "date": "2026-12-20",
+   "notes": {
+    "ru": [
+     "Более читаемые шрифты и контраст.",
+     "Чистая верхняя панель.",
+     "Автоматическая проверка подписанных обновлений."
+    ],
+    "en": [
+     "More readable fonts and higher contrast.",
+     "Clean top panel.",
+     "Automatic signed update checks."
+    ],
+    "pl": [
+     "Czytelniejsze czcionki i kontrast.",
+     "Przejrzysty górny panel.",
+     "Automatyczne sprawdzanie podpisanych aktualizacji."
+    ],
+    "de": [
+     "Bessere Lesbarkeit und Kontraste.",
+     "Aufgeräumte Kopfleiste.",
+     "Automatische Prüfung signierter Updates."
+    ]
+   }
+  }
+ }
+}

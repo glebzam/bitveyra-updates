@@ -1,0 +1,4 @@
+*.pem
+*.key
+!tools/update-public.pem
+__pycache__/
