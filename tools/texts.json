@@ -80,6 +80,30 @@
   }
  },
  "releases": {
+  "0.5.10": {
+   "notes": {
+    "ru": [
+     "Игры сильнее изолированы от системы.",
+     "Игра не может занять всю память или заполнить карту.",
+     "Готово к полной защите консоли."
+    ],
+    "en": [
+     "Games are isolated from the system more strictly.",
+     "A game cannot use all the memory or fill the card.",
+     "Ready for full console protection."
+    ],
+    "pl": [
+     "Gry są mocniej odizolowane od systemu.",
+     "Gra nie może zająć całej pamięci ani zapełnić karty.",
+     "Gotowe na pełną ochronę konsoli."
+    ],
+    "de": [
+     "Spiele sind stärker vom System isoliert.",
+     "Ein Spiel kann nicht den ganzen Speicher belegen oder die Karte füllen.",
+     "Bereit für den vollständigen Schutz der Konsole."
+    ]
+   }
+  },
   "0.5.9": {
    "notes": {
     "ru": [
