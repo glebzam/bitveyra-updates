@@ -3,6 +3,7 @@
 
   python3 tools/site.py check            проверить подписи и пакеты всех версий
   python3 tools/site.py build            проверить и пересобрать docs/index.html
+  python3 tools/site.py link МАНИФЕСТ    ссылка для подписи версии с телефона (docs/sign/)
   python3 tools/site.py publish ПАПКА    выложить подписанную версию (папка из набора для подписи)
 
 Нужны только Python 3 и openssl. Закрытый ключ не нужен и здесь не хранится.
@@ -15,6 +16,7 @@ SITE = TOOLS.parent/"docs"
 KEY = TOOLS/"update-public.pem"
 CHANNELS = {"stable": "updates", "beta": "beta-updates"}
 LANGS = {"ru": "Русский", "en": "English", "pl": "Polski", "de": "Deutsch"}
+ADDRESS = "https://glebzam.github.io/bitveyra-updates/"
 HISTORY_LIMIT = 40  # больше записей консоль не примет
 
 
@@ -99,6 +101,13 @@ def publish(source):
     print(f"Добавлена версия {manifest['version']} ({channel})")
 
 
+def link(path):
+    """Манифест целиком лежит в ссылке, поэтому до подписи ничего выкладывать не нужно."""
+    raw = Path(path).read_bytes()
+    check_package(json.loads(raw), Path(path).resolve().parent)
+    print(f"{ADDRESS}sign/#{base64.urlsafe_b64encode(raw).decode().rstrip('=')}")
+
+
 def build():
     releases = check()
     texts = json.loads((TOOLS/"texts.json").read_text(encoding="utf-8"))
@@ -166,6 +175,8 @@ if __name__ == "__main__":
         print("Все подписи и пакеты в порядке")
     elif command == ["build"]:
         build()
+    elif len(command) == 2 and command[0] == "link":
+        link(command[1])
     elif len(command) == 2 and command[0] == "publish":
         publish(command[1])
         build()
