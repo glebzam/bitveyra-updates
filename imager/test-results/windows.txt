@@ -1,9 +1,25 @@
 ui-with-card running: True
 app-no-card running: True
-The script failed due to call depth overflow.
-At D:\a\bitveyra-updates\bitveyra-updates\imager\tests\windows.ps1:21 char:50
-+ ...  { $f = "$work\dp.txt"; Set-Content $f $lines -Encoding ascii; $r = d ...
-+                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidOperation: (0:Int32) [], ParentContainsErrorRecordException
-    + FullyQualifiedErrorId : CallDepthOverflow
+ok USB card reader offered
+ok built-in SD reader offered
+ok Windows disk on USB refused
+ok external USB hard disk refused
+ok internal bus 0 refused
+ok internal bus 2 refused
+ok internal bus 3 refused
+ok internal bus 8 refused
+ok internal bus 10 refused
+ok internal bus 11 refused
+ok internal bus 14 refused
+
+Unhandled Exception: System.Exception: FAILED: internal bus 15 refused
+   at Tests.True(Boolean ok, String what)
+   at Tests.Rules()
+   at Tests.Main(String[] a)
+rules
+At D:\a\bitveyra-updates\bitveyra-updates\imager\tests\windows.ps1:24 char:39
++ & .\t.exe rules; if ($LASTEXITCODE) { throw 'rules' }
++                                       ~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (rules:String) [], RuntimeException
+    + FullyQualifiedErrorId : rules
  
