@@ -58,7 +58,11 @@ static class Tests {
         True(D(1, 12, true, 32).Allowed(sys), "built-in SD reader offered");
         True(!D(0, 7, true, 32).Allowed(sys), "Windows disk on USB refused");
         True(!D(1, 7, false, 1000).Allowed(sys), "external USB hard disk refused");
-        foreach (int bus in new[] { 0, 2, 3, 8, 10, 11, 14, 15, 16, 17 }) True(!D(1, bus, true, 500).Allowed(sys), "internal bus " + bus + " refused");
+        foreach (int bus in new[] { 0, 2, 3, 8, 10, 11, 14, 15, 16, 17 })
+#if TEST_VHD
+            if (bus != 15) // allowed only in this test build
+#endif
+            True(!D(1, bus, true, 500).Allowed(sys), "internal bus " + bus + " refused");
         True(!D(1, 13, false, 64).Allowed(sys), "built-in eMMC refused");
         True(!D(1, 7, true, 4).Allowed(sys), "4 GB card refused");
         True(!D(1, 7, true, 32).SameAs(D(1, 7, true, 64)), "swapped card noticed");
