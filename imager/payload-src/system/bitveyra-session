@@ -1,0 +1,18 @@
+#!/bin/sh
+xset -dpms 2>/dev/null || true
+xset s off 2>/dev/null || true
+xset s noblank 2>/dev/null || true
+matchbox-window-manager -use_titlebar no &
+WM=$!
+cd /
+GUARD=/opt/bitveyra-secure
+START=$(date +%s)
+/usr/bin/python3 -I -B $GUARD/guard.py session
+STATUS=$?
+# A guard that fails at once must not leave a black screen: use the previous one.
+if [ "$STATUS" -ne 0 ] && [ $(($(date +%s)-START)) -lt 20 ] && [ -f $GUARD/guard-previous.py ]; then
+ /usr/bin/python3 -I -B $GUARD/guard-previous.py session
+ STATUS=$?
+fi
+kill "$WM" 2>/dev/null || true
+exit "$STATUS"

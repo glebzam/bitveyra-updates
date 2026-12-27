@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for BitVeyra releases left by the menu
+
+[Path]
+PathExists=/var/lib/bitveyra-inbox/request
+
+[Install]
+WantedBy=multi-user.target

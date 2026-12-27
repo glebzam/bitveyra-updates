@@ -1,0 +1,39 @@
+# Runs on a real Windows (GitHub Actions): real .NET Framework, real disk calls on a virtual disk, real Raspberry Pi OS image.
+$ErrorActionPreference = 'Stop'
+Set-Location (Split-Path $PSScriptRoot)
+$out = "$PWD\test-results"; New-Item -ItemType Directory -Force $out | Out-Null
+$csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+$sources = @(Get-ChildItem src\*.cs | % FullName) + "$PWD\tests\Tests.cs"
+& $csc /nologo /codepage:65001 /define:TEST_VHD /main:Tests "/out:$PWD\t.exe" /r:System.Drawing.dll,System.Windows.Forms.dll,System.Web.Extensions.dll $sources
+if ($LASTEXITCODE) { throw 'compile' }
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+function Shot($name) {
+    $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+    [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$out\$name.png")
+}
+foreach ($run in @(@('.\t.exe', 'ui', 'ui-with-card'), @((Get-Item .\BitVeyra-Imager*.exe).FullName, $null, 'app-no-card'))) {
+    $p = if ($run[1]) { Start-Process $run[0] $run[1] -PassThru } else { Start-Process $run[0] -PassThru }
+    Start-Sleep 7; "$($run[2]) running: $(!$p.HasExited)"; Shot $run[2]
+    if (!$p.HasExited) { $p.Kill() }
+}
+$work = Join-Path $env:RUNNER_TEMP 'bv'; New-Item -ItemType Directory -Force $work | Out-Null
+function Diskpart($lines) { $f = "$work\dp.txt"; Set-Content $f $lines -Encoding ascii; $r = diskpart /s $f; if ($LASTEXITCODE) { throw ($r -join "`n") } }
+Diskpart @("create vdisk file=$work\card.vhd maximum=8000 type=expandable", 'attach vdisk', 'create partition primary', 'format fs=ntfs label=old quick', 'assign letter=R')
+Set-Content R:\old.txt old
+& .\t.exe rules; if ($LASTEXITCODE) { throw 'rules' }
+& .\t.exe vhd $work R:; if ($LASTEXITCODE) { throw 'vhd' }
+Diskpart @("select vdisk file=$work\card.vhd", 'detach vdisk')
+Diskpart @("select vdisk file=$work\card.vhd", 'attach vdisk')
+Start-Sleep 5
+$v = Get-Volume | ? FileSystemLabel -eq 'bootfs'
+"bootfs: $($v.FileSystem) $($v.Size)"
+if (!$v.DriveLetter) { $v | Get-Partition | Add-PartitionAccessPath -AssignDriveLetter; $v = Get-Volume | ? FileSystemLabel -eq 'bootfs' }
+$r = "$($v.DriveLetter):"
+foreach ($x in @(@('user-data', 'user'), @('network-config', 'net'))) {
+    if ((Get-FileHash "$r\$($x[0])").Hash -ne (Get-FileHash "$work\$($x[1])").Hash) { throw "$($x[0]) differs" }
+    "ok $($x[0]) on the card"
+}
+chkdsk $r | Select-Object -Last 12
+'--- files of the system image'; Get-ChildItem $r | % Name
+'--- meta-data'; Get-Content "$r\meta-data"; '--- cmdline.txt'; Get-Content "$r\cmdline.txt"
+'WINDOWS TEST PASSED'

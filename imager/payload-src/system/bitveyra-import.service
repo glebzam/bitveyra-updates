@@ -1,0 +1,23 @@
+[Unit]
+Description=Check and store a signed BitVeyra release
+OnSuccess=bitveyra-system.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/bitveyra-secure/guard.py import
+TimeoutStartSec=90
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/bitveyra-secure /var/lib/bitveyra-inbox
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_OVERRIDE
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+MemoryMax=256M
+Nice=10

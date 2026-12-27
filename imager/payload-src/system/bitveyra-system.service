@@ -1,0 +1,13 @@
+[Unit]
+Description=Install newer BitVeyra system protection from a signed release
+# Also runs at every start, so an interrupted installation is finished.
+After=local-fs.target network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/bitveyra-secure/guard.py system
+TimeoutStartSec=960
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

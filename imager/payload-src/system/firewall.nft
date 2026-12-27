@@ -1,0 +1,22 @@
+#!/usr/sbin/nft -f
+# BitVeyra: nobody on the network can open a connection to the console.
+# Only this table is replaced; rules of other programs stay as they are.
+table inet bitveyra
+delete table inet bitveyra
+table inet bitveyra {
+    chain input {
+        type filter hook input priority filter; policy drop;
+        iifname "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+        meta l4proto { icmp, ipv6-icmp } accept
+        udp sport 67 udp dport 68 accept
+        udp sport 547 udp dport 546 accept
+        # SSH is off by default. If the owner turned it on, allow the home network only.
+        ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } tcp dport 22 accept
+        ip6 saddr { fe80::/10, fc00::/7 } tcp dport 22 accept
+    }
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+}
