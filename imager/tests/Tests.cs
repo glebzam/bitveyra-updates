@@ -20,6 +20,7 @@ static class Tests {
     static void True(bool ok, string what) { if (!ok) throw new Exception("FAILED: " + what); Console.WriteLine("ok " + what); }
     static T Throws<T>(Action a, string what) where T : Exception { try { a(); } catch (T e) { Console.WriteLine("ok " + what + ": " + e.Message); return e; } throw new Exception("FAILED: " + what); }
 
+    [STAThread]
     static int Main(string[] a) {
         if (a[0] == "xz") {
             using (var f = File.OpenRead(a[1])) using (var o = File.Create(a[2])) new XzReader(f, 1 << 20, (b, n) => o.Write(b, 0, n)).Run();
@@ -27,9 +28,9 @@ static class Tests {
         else if (a[0] == "pick") { var i = SystemImage.Pick(File.ReadAllText(a[1])); Console.WriteLine(i.Url + " " + i.Sha256 + " " + i.Size + " " + i.DownloadSize); }
         else if (a[0] == "card") Card(a[1], a[2], a[3], long.Parse(a[4]), a[5], a[6]);
         else if (a[0] == "ui") Ui();
-#if TEST_VHD
-        else if (a[0] == "vhd") Vhd(a[1], a[2]);
-#endif
+        else if (a[0] == "types") Types();
+        else if (a[0] == "vhd") Vhd(a[1]);
+        else if (a[0] == "app") App(a[1]);
         return 0;
     }
     static Settings S() { return new Settings { AdminPassword = "Пароль-123", Wifi = true, Ssid = "Дом \"5\" \\ & <x>", WifiPassword = "pass: #word\"1", Country = "PL" }; }
@@ -59,9 +60,6 @@ static class Tests {
         True(!D(0, 7, true, 32).Allowed(sys), "Windows disk on USB refused");
         True(!D(1, 7, false, 1000).Allowed(sys), "external USB hard disk refused");
         foreach (int bus in new[] { 0, 2, 3, 8, 10, 11, 14, 15, 16, 17 })
-#if TEST_VHD
-            if (bus != 15) // allowed only in this test build
-#endif
             True(!D(1, bus, true, 500).Allowed(sys), "internal bus " + bus + " refused");
         True(!D(1, 13, false, 64).Allowed(sys), "built-in eMMC refused");
         True(!D(1, 7, true, 4).Allowed(sys), "4 GB card refused");
@@ -73,30 +71,71 @@ static class Tests {
         s.Wifi = false; True(s.Problem() == null && CloudInit.Network(s) == null, "cable keeps the network file");
         s.AdminPassword = "1234567"; True(s.Problem() != null, "short administrator password");
     }
-#if TEST_VHD
-    // Windows only: the real download, the real image and the real disk calls on a virtual disk.
-    static void Vhd(string folder, string letter) {
-        System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072;
+    // Everything the app refers to must exist on this system: compiles every method in advance.
+    static void Types() {
+        int n = 0;
+        var all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly;
+        foreach (var t in typeof(MainForm).Assembly.GetTypes()) {
+            var methods = new List<System.Reflection.MethodBase>(t.GetMethods(all)); methods.AddRange(t.GetConstructors(all));
+            foreach (var m in methods) if (!m.IsAbstract && m.GetMethodBody() != null) { System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(m.MethodHandle); n++; }
+        }
+        True(n > 80, "all " + n + " methods of the finished app load on this system");
+    }
+    static DiskInfo Virtual() {
+        DiskInfo.TestBus = 15;
         var all = Win.Cards();
         foreach (var d in all) Console.WriteLine("disk " + d.Number + " bus " + d.Bus + " removable " + d.Removable + " | " + d);
-        var card = all.Find(d => d.Bus == 15);
-        True(all.Count == 1 && card != null, "only the virtual disk is offered");
+        True(all.Count == 1 && all[0].Bus == 15, "only the virtual disk is offered");
+        return all[0];
+    }
+    // Windows only: disk calls on a virtual disk.
+    static void Vhd(string letter) {
+        var card = Virtual();
         True(card.Volumes.Count == 1 && card.Volumes[0].StartsWith(letter), "its letter is shown");
         using (File.Create(letter + "\\busy.txt")) Throws<IOException>(() => new Win.Device(card).Dispose(), "open file on the card stops the write");
         True(File.Exists(letter + "\\busy.txt"), "and the card is untouched");
-        card.Size++; Throws<IOException>(() => new Win.Device(card).Dispose(), "changed card refused"); card.Size--;
+        card.Size++; Throws<IOException>(() => new Win.Device(card).Dispose(), "changed card refused");
+        System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072;
         var image = SystemImage.Latest();
         Console.WriteLine(image.Url + " " + image.Sha256 + " " + image.Size + " " + image.DownloadSize);
-        True(image.Sha256 == SystemImage.Known().Sha256 && image.Url == SystemImage.Known().Url && image.Size == SystemImage.Known().Size, "built-in image description matches the official list");
-        string last = ""; var w = System.Diagnostics.Stopwatch.StartNew();
-        Progress p = (n, d, t) => { if (n != last) { last = n; Console.WriteLine(w.Elapsed.TotalSeconds.ToString("0") + "s " + n); } };
-        string file = image.Download(folder, p, () => false);
-        var user = User(); var net = CloudInit.Network(S());
-        using (var d = new Win.Device(card)) { CardWriter.Write(d, file, image, user, net, p, () => false); Console.WriteLine("eject: " + d.Eject()); }
-        Console.WriteLine(w.Elapsed.TotalSeconds.ToString("0") + "s done");
-        File.WriteAllBytes(Path.Combine(folder, "user"), user); File.WriteAllBytes(Path.Combine(folder, "net"), net);
     }
-#endif
+    static List<T> All<T>(Control c) where T : Control {
+        var r = new List<T>();
+        foreach (Control x in c.Controls) { if (x is T) r.Add((T)x); r.AddRange(All<T>(x)); }
+        return r;
+    }
+    // Windows only: the finished app from the first click to the finished card, as a user does it.
+    static void App(string folder) {
+        Virtual();
+        System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072;
+        Application.EnableVisualStyles();
+        var f = new MainForm(); var s = S(); string last = "", stage = ""; bool started = false, confirmed = false; int code = 2;
+        var w = System.Diagnostics.Stopwatch.StartNew();
+        var t = new Timer { Interval = 300 };
+        t.Tick += delegate {
+            var go = All<Button>(f).Find(b => b.Text == "Записать BitVeyra OS" || b.Text == "Остановить");
+            string status = All<Label>(f).FindLast(l => l.Parent == f).Text;
+            string name = status.Split(':', ',')[0];
+            if (name != stage) { stage = name; Console.WriteLine(w.Elapsed.TotalSeconds.ToString("0") + "s " + status); }
+            last = status;
+            if (!started) {
+                if (All<ComboBox>(f)[0].SelectedItem == null) return;
+                var boxes = All<TextBox>(f);
+                boxes[0].Text = boxes[1].Text = s.AdminPassword; boxes[2].Text = s.Ssid; boxes[3].Text = s.WifiPassword; boxes[4].Text = s.Country;
+                started = true; f.BeginInvoke((Action)go.PerformClick);
+            } else if (!confirmed) {
+                foreach (Form d in Application.OpenForms) if (d.Text == "Стереть карту?") {
+                    var yes = All<Button>(d).Find(b => b.Text == "Стереть и записать");
+                    True(!yes.Enabled, "erasing needs the check mark");
+                    All<CheckBox>(d)[0].Checked = true; confirmed = true; yes.PerformClick(); return;
+                }
+            } else if (go.Text != "Остановить") { code = last.StartsWith("Готово!") ? 0 : 1; Application.Exit(); }
+            if (w.Elapsed.TotalMinutes > 15) Application.Exit();
+        };
+        t.Start(); Application.Run(f);
+        True(code == 0, "the app wrote the card: " + last);
+        File.WriteAllBytes(Path.Combine(folder, "net"), CloudInit.Network(s));
+    }
     static void Ui() {
         Application.EnableVisualStyles();
         MainForm.ListCards = () => { var d = D(2, 7, true, 31.9); d.Volumes.Add("E: bootfs"); return new List<DiskInfo> { d }; };

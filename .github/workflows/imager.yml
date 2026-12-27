@@ -2,7 +2,7 @@ name: BitVeyra Imager on Windows
 on:
   push:
     branches: ['claude/**']
-    paths: ['imager/src/**', 'imager/tests/**', 'imager/*.exe', '.github/workflows/imager.yml']
+    paths: ['imager/src/**', 'imager/tests/**', 'imager/build.ps1', '.github/workflows/imager.yml']
 permissions:
   contents: write
 jobs:
@@ -24,4 +24,4 @@ jobs:
         shell: bash
         run: |
           git config user.name github-actions; git config user.email github-actions@github.com
-          git add -f imager/test-results; git commit -m "Imager: результаты проверки на Windows" && git push
+          if [ -f imager/BitVeyra-Imager.exe ]; then git add -f imager/BitVeyra-Imager.exe; fi; git add -f imager/test-results; git commit -m "Imager: результаты проверки на Windows" && git push

@@ -16,13 +16,13 @@ public sealed class DiskInfo {
     public string Model = "", Serial = "";
     public List<string> Volumes = new List<string>(); // "E: bootfs"
 
+    // The automatic test sets this to try the finished app on a virtual disk. The app itself never does.
+    public static int TestBus = -1;
     public const long MinSize = 7L * 1000 * 1000 * 1000, MaxSize = 2L * 1000 * 1000 * 1000 * 1000;
 
     // SCSI is how some built-in card readers appear; internal ATA, NVMe and RAID disks are never offered.
     public bool Allowed(ICollection<int> protectedDisks) {
-#if TEST_VHD
-        if (Bus == 15) return !protectedDisks.Contains(Number); // virtual disk of the automatic test
-#endif
+        if (Bus == TestBus) return !protectedDisks.Contains(Number);
         return Removable && (Bus == 1 || Bus == 7 || Bus == 12 || Bus == 13)
             && Size >= MinSize && Size <= MaxSize && !protectedDisks.Contains(Number);
     }
