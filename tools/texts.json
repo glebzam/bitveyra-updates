@@ -104,6 +104,30 @@
     ]
    }
   },
+  "0.5.12": {
+   "notes": {
+    "ru": [
+     "Консоль сама помогает найти, где играет звук.",
+     "Перед первой игрой мелодия звучит на каждом выходе по очереди.",
+     "Защита консоли после установки обновляется без терминала."
+    ],
+    "en": [
+     "The console helps you find where the sound plays.",
+     "Before the first game a melody plays on each output in turn.",
+     "Once installed, console protection updates without a terminal."
+    ],
+    "pl": [
+     "Konsola pomaga znaleźć, gdzie gra dźwięk.",
+     "Przed pierwszą grą melodia gra kolejno na każdym wyjściu.",
+     "Zainstalowana ochrona konsoli aktualizuje się bez terminala."
+    ],
+    "de": [
+     "Die Konsole hilft herauszufinden, wo der Ton spielt.",
+     "Vor dem ersten Spiel erklingt eine Melodie nacheinander auf jedem Ausgang.",
+     "Der installierte Konsolenschutz aktualisiert sich ohne Terminal."
+    ]
+   }
+  },
   "0.5.11": {
    "notes": {
     "ru": [
