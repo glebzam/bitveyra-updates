@@ -1,3 +1,5 @@
+exe C57E60F8401FEBFF242E90A422D730B0578FFDB2915FA99A543425E8B3749875
+ok all 136 methods of the finished app load on this system
 ui-with-card running: True
 app-no-card running: True
 ok USB card reader offered
@@ -11,6 +13,7 @@ ok internal bus 8 refused
 ok internal bus 10 refused
 ok internal bus 11 refused
 ok internal bus 14 refused
+ok internal bus 15 refused
 ok internal bus 16 refused
 ok internal bus 17 refused
 ok built-in eMMC refused
@@ -29,16 +32,19 @@ ok open file on the card stops the write: Карта занята другой �
 ok and the card is untouched
 ok changed card refused: Карта изменилась. Выберите её ещё раз.
 https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-24/2026-12-24-raspios-trixie-arm64-lite.img.xz 69072357374f4df946173d78f7adfec745111879dabd5f0856137e4b2dc0c25b 3120562176 555581064
-ok built-in image description matches the official list
-0s Скачиваю систему
-24s Записываю карту
-75s Проверяю карту
-80s Настраиваю BitVeyra OS
-eject: True
-81s done
+disk 2 bus 15 removable False | 8 ГБ  •  Msft Virtual Disk  •  R: old
+ok only the virtual disk is offered
+0s Проверьте, что это нужная карта. Приложение само скачает систему (около 600 МБ), запишет и настроит её.
+ok erasing needs the check mark
+1s Ищу свежую систему. Не вынимайте карту.
+2s Скачиваю систему: 0%. Не вынимайте карту.
+20s Записываю карту: 0%. Не вынимайте карту.
+64s Проверяю карту: 0%. Не вынимайте карту.
+69s Настраиваю BitVeyra OS: 100%. Не вынимайте карту.
+69s Готово! Выньте карту, вставьте её в Raspberry Pi и включите питание. Первая установка идёт сама и занимает несколько десятков минут, нужен интернет. Не выключайте консоль до появления меню.
+ok the app wrote the card: Готово! Выньте карту, вставьте её в Raspberry Pi и включите питание. Первая установка идёт сама и занимает несколько десятков минут, нужен интернет. Не выключайте консоль до появления меню.
 bootfs: FAT32 528592896
-ok user-data on the card
-ok network-config on the card
+ok settings on the card
 Windows has scanned the file system and found no problems.
 No further action is required.
 
