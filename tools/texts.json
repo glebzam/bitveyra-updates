@@ -104,6 +104,30 @@
     ]
    }
   },
+  "0.5.11": {
+   "notes": {
+    "ru": [
+     "В играх есть звук.",
+     "Новый раздел «Звук» в настройках: выход, громкость, проверка.",
+     "Игры по-прежнему не видят звуковую карту и микрофон."
+    ],
+    "en": [
+     "Games have sound.",
+     "New Sound section in settings: output, volume, test.",
+     "Games still cannot see the sound card or microphone."
+    ],
+    "pl": [
+     "Gry mają dźwięk.",
+     "Nowa sekcja Dźwięk w ustawieniach: wyjście, głośność, test.",
+     "Gry nadal nie widzą karty dźwiękowej ani mikrofonu."
+    ],
+    "de": [
+     "Spiele haben Ton.",
+     "Neuer Bereich Ton in den Einstellungen: Ausgabe, Lautstärke, Test.",
+     "Spiele sehen weiterhin weder Soundkarte noch Mikrofon."
+    ]
+   }
+  },
   "0.5.9": {
    "notes": {
     "ru": [
