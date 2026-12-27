@@ -14,11 +14,10 @@ jobs:
       - name: Test on a virtual card
         shell: powershell
         run: |
-          [Console]::OutputEncoding = [Text.Encoding]::UTF8
           New-Item -ItemType Directory -Force imager\test-results | Out-Null
-          powershell -ExecutionPolicy Bypass -File imager\tests\windows.ps1 2>&1 | Tee-Object -Variable log
+          cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File imager\tests\windows.ps1 > imager\test-results\windows.txt 2>&1"
           $code = $LASTEXITCODE
-          [IO.File]::WriteAllLines("$PWD\imager\test-results\windows.txt", [string[]]($log | % { "$_" }))
+          Get-Content -Encoding UTF8 imager\test-results\windows.txt
           exit $code
       - name: Save the results in the branch
         if: always()

@@ -1,5 +1,6 @@
 # Runs on a real Windows (GitHub Actions): real .NET Framework, real disk calls on a virtual disk, real Raspberry Pi OS image.
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 Set-Location (Split-Path $PSScriptRoot)
 $out = "$PWD\test-results"; New-Item -ItemType Directory -Force $out | Out-Null
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
