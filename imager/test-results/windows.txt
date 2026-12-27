@@ -1,0 +1,9 @@
+ui-with-card running: True
+app-no-card running: True
+The script failed due to call depth overflow.
+At D:\a\bitveyra-updates\bitveyra-updates\imager\tests\windows.ps1:21 char:50
++ ...  { $f = "$work\dp.txt"; Set-Content $f $lines -Encoding ascii; $r = d ...
++                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (0:Int32) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : CallDepthOverflow
+ 
