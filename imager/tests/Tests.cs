@@ -78,7 +78,7 @@ static class Tests {
         var all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly;
         foreach (var t in typeof(MainForm).Assembly.GetTypes()) {
             var methods = new List<System.Reflection.MethodBase>(t.GetMethods(all)); methods.AddRange(t.GetConstructors(all));
-            foreach (var m in methods) if (!m.IsAbstract && m.GetMethodBody() != null) { System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(m.MethodHandle); n++; }
+            foreach (var m in methods) if (!m.IsAbstract && !m.ContainsGenericParameters && m.GetMethodBody() != null) { System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(m.MethodHandle); n++; }
         }
         True(n > 80, "all " + n + " methods of the finished app load on this system");
     }
