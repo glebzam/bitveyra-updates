@@ -15,11 +15,13 @@ function Shot($name) {
     $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
     [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$out\$name.png")
 }
-foreach ($run in @(@('.\t.exe', 'ui', 'ui-with-card'), @($exe, $null, 'app-no-card'))) {
-    $p = if ($run[1]) { Start-Process $run[0] $run[1] -PassThru } else { Start-Process $run[0] -PassThru }
-    Start-Sleep 7; "$($run[2]) running: $(!$p.HasExited)"; Shot $run[2]
-    if (!$p.HasExited) { $p.Kill() }
-}
+Remove-Item "$out\*.png"
+$p = Start-Process $exe -PassThru; Start-Sleep 7; "app running: $(!$p.HasExited)"; Shot 'app-no-card'; if (!$p.HasExited) { $p.Kill() }
+& .\t.exe texts; if ($LASTEXITCODE) { throw 'texts' }
+& .\t.exe pages $out 1; if ($LASTEXITCODE) { throw 'pages' }
+New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\big" | Out-Null
+& .\t.exe pages "$env:RUNNER_TEMP\big" 1.5; if ($LASTEXITCODE) { throw 'pages 1.5' }
+Copy-Item "$env:RUNNER_TEMP\big\de-3.png" "$out\de-3-dense.png"
 $work = Join-Path $env:RUNNER_TEMP 'bv'; New-Item -ItemType Directory -Force $work | Out-Null
 function Run-Diskpart($lines) { $f = "$work\dp.txt"; Set-Content $f $lines -Encoding ascii; $r = diskpart.exe /s $f; if ($LASTEXITCODE) { throw ($r -join "`n") } }
 Run-Diskpart @("create vdisk file=$work\card.vhd maximum=8000 type=expandable", 'attach vdisk', 'create partition primary', 'format fs=ntfs label=old quick', 'assign letter=R')

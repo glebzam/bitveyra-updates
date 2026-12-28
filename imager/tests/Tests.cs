@@ -27,7 +27,8 @@ static class Tests {
         } else if (a[0] == "rules") Rules();
         else if (a[0] == "pick") { var i = SystemImage.Pick(File.ReadAllText(a[1])); Console.WriteLine(i.Url + " " + i.Sha256 + " " + i.Size + " " + i.DownloadSize); }
         else if (a[0] == "card") Card(a[1], a[2], a[3], long.Parse(a[4]), a[5], a[6]);
-        else if (a[0] == "ui") Ui();
+        else if (a[0] == "texts") Texts();
+        else if (a[0] == "pages") Pages(a[1], double.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture));
         else if (a[0] == "types") Types();
         else if (a[0] == "vhd") Vhd(a[1]);
         else if (a[0] == "app") App(a[1]);
@@ -99,48 +100,108 @@ static class Tests {
         var image = SystemImage.Latest();
         Console.WriteLine(image.Url + " " + image.Sha256 + " " + image.Size + " " + image.DownloadSize);
     }
-    static List<T> All<T>(Control c) where T : Control {
-        var r = new List<T>();
-        foreach (Control x in c.Controls) { if (x is T) r.Add((T)x); r.AddRange(All<T>(x)); }
+    static List<C> All<C>(Control c) where C : Control {
+        var r = new List<C>();
+        foreach (Control x in c.Controls) { if (x is C) r.Add((C)x); r.AddRange(All<C>(x)); }
         return r;
+    }
+    static C Named<C>(Control c, string name) where C : Control { return All<C>(c).Find(x => x.Name == name); }
+    static void Wait(Func<bool> done, int seconds, string what) {
+        var w = System.Diagnostics.Stopwatch.StartNew();
+        while (!done()) { if (w.Elapsed.TotalSeconds > seconds) throw new Exception("FAILED: timeout: " + what); Application.DoEvents(); System.Threading.Thread.Sleep(20); }
+    }
+    static void Fill(MainForm f, Settings s) {
+        Named<TextBox>(f, "password").Text = Named<TextBox>(f, "repeat").Text = s.AdminPassword;
+        Named<Button>(f, "next").PerformClick(); True(f.Page == MainForm.InternetPage, "password accepted");
+        Named<TextBox>(f, "ssid").Text = s.Ssid; Named<TextBox>(f, "wifi").Text = s.WifiPassword; Named<TextBox>(f, "country").Text = s.Country;
+        Named<Button>(f, "next").PerformClick(); True(f.Page == MainForm.ReviewPage, "Wi-Fi accepted");
+    }
+    // Clicks the confirmation, which is a modal window.
+    static void Confirm() {
+        var t = new Timer { Interval = 200 };
+        t.Tick += delegate {
+            foreach (Form d in Application.OpenForms) if (d.Name == "confirm") {
+                t.Stop(); True(!Named<Button>(d, "erase").Enabled, "erasing needs the check mark");
+                Named<CheckBox>(d, "sure").Checked = true; Named<Button>(d, "erase").PerformClick(); return;
+            }
+        };
+        t.Start();
     }
     // Windows only: the finished app from the first click to the finished card, as a user does it.
     static void App(string folder) {
         Virtual();
         System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)3072;
         Application.EnableVisualStyles();
-        var f = new MainForm(); var s = S(); string last = "", stage = ""; bool started = false, confirmed = false; int code = 2;
-        var w = System.Diagnostics.Stopwatch.StartNew();
-        var t = new Timer { Interval = 300 };
-        t.Tick += delegate {
-            var go = All<Button>(f).Find(b => b.Text == "Записать BitVeyra OS" || b.Text == "Остановить");
-            string status = All<Label>(f).FindLast(l => l.Parent == f).Text;
-            string name = status.Split(':', ',')[0];
-            if (name != stage) { stage = name; Console.WriteLine(w.Elapsed.TotalSeconds.ToString("0") + "s " + status); }
-            last = status;
-            if (!started) {
-                if (All<ComboBox>(f)[0].SelectedItem == null) return;
-                var boxes = All<TextBox>(f);
-                boxes[0].Text = boxes[1].Text = s.AdminPassword; boxes[2].Text = s.Ssid; boxes[3].Text = s.WifiPassword; boxes[4].Text = s.Country;
-                started = true; f.BeginInvoke((Action)go.PerformClick);
-            } else if (!confirmed) {
-                foreach (Form d in Application.OpenForms) if (d.Text == "Стереть карту?") {
-                    var yes = All<Button>(d).Find(b => b.Text == "Стереть и записать");
-                    True(!yes.Enabled, "erasing needs the check mark");
-                    All<CheckBox>(d)[0].Checked = true; confirmed = true; yes.PerformClick(); return;
-                }
-            } else if (go.Text != "Остановить") { code = last.StartsWith("Готово!") ? 0 : 1; Application.Exit(); }
-            if (w.Elapsed.TotalMinutes > 15) Application.Exit();
-        };
-        t.Start(); Application.Run(f);
-        True(code == 0, "the app wrote the card: " + last);
+        T.Current = 1;
+        var f = new MainForm(); var s = S(); f.Show();
+        var next = Named<Button>(f, "next");
+        Wait(() => next.Enabled, 10, "card found"); next.PerformClick(); True(f.Page == MainForm.PasswordPage, "card accepted");
+        Fill(f, s); Confirm(); next.PerformClick(); True(f.Page == MainForm.WritePage, "writing started");
+        var w = System.Diagnostics.Stopwatch.StartNew(); string last = "";
+        Wait(() => {
+            var l = Named<Label>(f, "stage");
+            if (l != null && l.Text.Split(':')[0] != last) { last = l.Text.Split(':')[0]; Console.WriteLine(w.Elapsed.TotalSeconds.ToString("0") + "s " + l.Text); }
+            return f.Page != MainForm.WritePage;
+        }, 900, "writing");
+        True(f.Page == MainForm.DonePage, "the app wrote the card " + Named<Label>(f, "status").Text);
         File.WriteAllBytes(Path.Combine(folder, "net"), CloudInit.Network(s));
     }
-    static void Ui() {
+    // Every page in every language: a picture of each and a check that all text fits.
+    static void Fits(Control root, string where) {
+        foreach (var c in All<Control>(root)) {
+            if (c.Text == "" || c.Name == "data" || !(c is Label || c is ButtonBase)) continue;
+            int extra = c is CheckBox || c is RadioButton ? Look.S(22) : c is Button ? Look.S(14) : c.Padding.Left;
+            var room = new Size(c.Width - extra, c is Label ? c.Height : c.Height - 2);
+            var need = TextRenderer.MeasureText(c.Text, c.Font, new Size(room.Width, 9999), TextFormatFlags.NoPrefix | (c is Label ? TextFormatFlags.WordBreak : 0));
+            if (need.Width > room.Width || need.Height > room.Height + 1) { bad++; Console.WriteLine("DOES NOT FIT " + where + ": " + c.Text + " needs " + need + " has " + room); }
+        }
+    }
+    static int bad;
+    static void Pages(string folder, double scale) {
         Application.EnableVisualStyles();
         MainForm.ListCards = () => { var d = D(2, 7, true, 31.9); d.Volumes.Add("E: bootfs"); return new List<DiskInfo> { d }; };
-        var f = new MainForm(); f.Show();
-        var t = new Timer { Interval = 15000 }; t.Tick += delegate { Environment.Exit(0); }; t.Start();
-        Application.Run(f);
+        Look.Scale = scale;
+        for (int lang = 0; lang < T.Codes.Length; lang++) {
+            T.Current = lang;
+            var f = new MainForm(); f.Show(); Application.DoEvents();
+            Action<string> shot = name => {
+                Application.DoEvents(); string id = T.Codes[lang] + "-" + name;
+                Fits(f, id);
+                using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); b.Save(Path.Combine(folder, id + ".png")); }
+            };
+            shot("1"); Named<Button>(f, "next").PerformClick();
+            Named<Button>(f, "next").PerformClick(); True(f.Page == MainForm.PasswordPage && Named<Label>(f, "status").Text != "", "empty password refused"); shot("2");
+            var s = S(); s.Ssid = "Home"; Fill(f, s); shot("4");
+            f.Go(MainForm.InternetPage); shot("3"); f.Go(MainForm.WritePage); Named<Label>(f, "stage").Text = T.R("Скачиваю систему") + ": 42%"; Named<ProgressBar>(f, "bar").Value = 420; shot("5");
+            f.Go(MainForm.DonePage); shot("6");
+            var c = new ConfirmForm(MainForm.ListCards()[0]); c.Show(); Application.DoEvents(); Fits(c, T.Codes[lang] + "-confirm");
+            using (var b = new Bitmap(c.Width, c.Height)) { c.DrawToBitmap(b, new Rectangle(0, 0, b.Width, b.Height)); b.Save(Path.Combine(folder, T.Codes[lang] + "-confirm.png")); }
+            c.Close();
+            // Any message may appear in the status line.
+            var status = Named<Label>(f, "status");
+            foreach (string key in T.Table.Keys) if (key.Length > 25 && key.EndsWith(".")) { status.Text = T.R(key); Fits(status.Parent, T.Codes[lang] + "-status"); }
+            f.Dispose();
+        }
+        True(bad == 0, "all texts fit at scale " + scale);
+    }
+    static void Texts() {
+        foreach (var p in T.Table) {
+            if (p.Value.Length != 3) throw new Exception("FAILED: " + p.Key);
+            foreach (string v in p.Value) {
+                if (v.Trim() == "" || p.Key.Contains("{0}") != v.Contains("{0}") || (!v.Contains("{0}") && p.Key.EndsWith(".") != v.EndsWith("."))) throw new Exception("FAILED: " + p.Key + " / " + v);
+                foreach (char c in v) if (c >= 'А' && c <= 'я') throw new Exception("FAILED: Cyrillic in " + v);
+            }
+        }
+        Console.WriteLine("ok " + T.Table.Count + " texts in " + T.Codes.Length + " languages");
+        // Every Russian text in the source has a translation.
+        int used = 0;
+        foreach (string file in Directory.GetFiles("src", "*.cs")) {
+            if (Path.GetFileName(file) == "Texts.cs") continue;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), "\"([^\"\\\\\n]*[А-Яа-я][^\"\\\\\n]*)\"")) {
+                used++;
+                if (!T.Table.ContainsKey(m.Groups[1].Value)) throw new Exception("FAILED: no translation in " + file + ": " + m.Groups[1].Value);
+            }
+        }
+        True(used > 60, "all " + used + " texts in the source are translated");
     }
 }

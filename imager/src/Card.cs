@@ -29,10 +29,8 @@ public sealed class DiskInfo {
     public bool SameAs(DiskInfo o) {
         return Number == o.Number && Bus == o.Bus && Removable == o.Removable && Size == o.Size && Model == o.Model && Serial == o.Serial;
     }
-    public string SizeText { get { return Math.Round(Size / 1e9).ToString("0") + " ГБ"; } }
-    public override string ToString() {
-        return SizeText + "  •  " + (Model == "" ? "карта памяти" : Model) + (Volumes.Count == 0 ? "" : "  •  " + string.Join(", ", Volumes));
-    }
+    public string SizeText { get { return Math.Round(Size / 1e9).ToString("0") + " " + T.R("ГБ"); } }
+    public string Title { get { return Model == "" ? T.R("Карта памяти") : Model; } }
 }
 
 public static class Win {
@@ -102,9 +100,9 @@ public static class Win {
             if (root.Length != 3 || root[1] != ':') continue; // network folder
             var disks = DisksOf(@"\\.\" + root.Substring(0, 2));
             if (disks != null) r.UnionWith(disks);
-            else if (p == Environment.GetFolderPath(Environment.SpecialFolder.System)) throw new IOException("Windows не сообщает, где находится системный диск. Запись отключена.");
+            else if (p == Environment.GetFolderPath(Environment.SpecialFolder.System)) throw new IOException(T.R("Windows не сообщает, где находится системный диск. Запись отключена."));
         }
-        if (r.Count == 0) throw new IOException("Windows не сообщает, где находится системный диск. Запись отключена.");
+        if (r.Count == 0) throw new IOException(T.R("Windows не сообщает, где находится системный диск. Запись отключена."));
         return r;
     }
 
@@ -153,26 +151,26 @@ public static class Win {
         public Device(DiskInfo chosen) {
             try {
                 disk = Open(@"\\.\PhysicalDrive" + chosen.Number, ReadWrite, WriteThrough);
-                if (disk.IsInvalid) throw new IOException("Windows не даёт открыть карту. Проверьте, не включена ли на адаптере защита от записи (Lock).", new Win32Exception());
+                if (disk.IsInvalid) throw new IOException(T.R("Windows не даёт открыть карту. Проверьте, не включена ли на адаптере защита от записи (Lock)."), new Win32Exception());
                 // Asked through the handle that will be written to: the card may have been swapped since it was chosen.
                 var now = Describe(disk, chosen.Number);
-                if (now == null || !now.SameAs(chosen) || !now.Allowed(Protected())) throw new IOException("Карта изменилась. Выберите её ещё раз.");
-                if (!Control(disk, 0x70024, null)) throw new IOException("Карта защищена от записи. Сдвиньте переключатель Lock на адаптере.");
+                if (now == null || !now.SameAs(chosen) || !now.Allowed(Protected())) throw new IOException(T.R("Карта изменилась. Выберите её ещё раз."));
+                if (!Control(disk, 0x70024, null)) throw new IOException(T.R("Карта защищена от записи. Сдвиньте переключатель Lock на адаптере."));
                 Length = now.Size;
                 foreach (string v in VolumesOn(chosen.Number)) {
                     var h = Open(v, ReadWrite, 0);
                     locks.Add(h);
-                    if (h.IsInvalid) throw new IOException("Windows не даёт открыть карту. Закройте окна с её файлами и попробуйте снова.", new Win32Exception());
+                    if (h.IsInvalid) throw new IOException(T.R("Windows не даёт открыть карту. Закройте окна с её файлами и попробуйте снова."), new Win32Exception());
                     Control(h, 0x90083, null);
                     bool ok = false;
                     for (int i = 0; i < 40 && !(ok = Control(h, 0x90018, null)); i++) Thread.Sleep(250);
-                    if (!ok) throw new IOException("Карта занята другой программой. Закройте окна с её файлами и попробуйте снова.");
-                    if (!Control(h, 0x90020, null)) throw new IOException("Windows не отпускает карту. Извлеките её, вставьте снова и повторите.", new Win32Exception());
+                    if (!ok) throw new IOException(T.R("Карта занята другой программой. Закройте окна с её файлами и попробуйте снова."));
+                    if (!Control(h, 0x90020, null)) throw new IOException(T.R("Windows не отпускает карту. Извлеките её, вставьте снова и повторите."), new Win32Exception());
                 }
             } catch { Dispose(); throw; }
         }
         void Seek(long offset) { if (!SetFilePointerEx(disk, offset, IntPtr.Zero, 0)) throw Lost(); }
-        static Exception Lost() { return new IOException("Связь с картой прервалась. Вставьте её снова и повторите запись.", new Win32Exception()); }
+        static Exception Lost() { return new IOException(T.R("Связь с картой прервалась. Вставьте её снова и повторите запись."), new Win32Exception()); }
         void IBlockDevice.Read(long offset, byte[] buffer, int count) {
             int n;
             Seek(offset);

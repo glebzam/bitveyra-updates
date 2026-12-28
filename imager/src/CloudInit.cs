@@ -10,15 +10,18 @@ public sealed class Settings {
     public bool Wifi;
 
     // Returns null when everything is fine, otherwise what to correct.
-    public string Problem() {
-        if (AdminPassword.Length < 8 || Encoding.UTF8.GetByteCount(AdminPassword) > 128) return "Пароль администратора: не короче 8 символов.";
+    public string Problem() { return PasswordProblem() ?? WifiProblem(); }
+    public string PasswordProblem() {
+        return AdminPassword.Length < 8 || Encoding.UTF8.GetByteCount(AdminPassword) > 128 ? T.R("Пароль администратора: не короче 8 символов.") : null;
+    }
+    public string WifiProblem() {
         if (!Wifi) return null;
         int n = Encoding.UTF8.GetByteCount(Ssid);
-        if (n < 1 || n > 32) return "Введите название сети Wi-Fi (до 32 байт).";
+        if (n < 1 || n > 32) return T.R("Введите название сети Wi-Fi (до 32 байт).");
         bool plain = WifiPassword.Length >= 8 && WifiPassword.Length <= 63, hex = WifiPassword.Length == 64;
         foreach (char c in WifiPassword) { if (c < 32 || c > 126) plain = false; if (!Uri.IsHexDigit(c)) hex = false; }
-        if (!plain && !hex) return "Пароль Wi-Fi: от 8 до 63 латинских букв, цифр и знаков.";
-        if (Country.Length != 2 || Country[0] < 'A' || Country[0] > 'Z' || Country[1] < 'A' || Country[1] > 'Z') return "Код страны: две латинские буквы, например PL.";
+        if (!plain && !hex) return T.R("Пароль Wi-Fi: от 8 до 63 латинских букв, цифр и знаков.");
+        if (Country.Length != 2 || Country[0] < 'A' || Country[0] > 'Z' || Country[1] < 'A' || Country[1] > 'Z') return T.R("Код страны: две латинские буквы, например PL.");
         return null;
     }
 }
@@ -48,7 +51,7 @@ public static class CloudInit {
             "    passwd: '" + BitVeyraPassword.Create(s.AdminPassword) + "'", "    sudo: 'ALL=(ALL) ALL'",
             "enable_ssh: false", "ssh_pwauth: false", "" });
         bootstrap = bootstrap.Replace("\r\n", "\n");
-        if (!bootstrap.Contains("__PAYLOAD__")) throw new InvalidDataException("Повреждён встроенный загрузчик.");
+        if (!bootstrap.Contains("__PAYLOAD__")) throw new InvalidDataException(T.R("Повреждён встроенный загрузчик."));
         string script = bootstrap.Replace("__PAYLOAD__", Base64(payload, "\n"));
         string boundary = "bitveyra_" + Guid.NewGuid().ToString("N");
         return Utf8.GetBytes(string.Join("\r\n", new[] {

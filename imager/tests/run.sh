@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; export MTOOLS_SKIP_CHECK=1
 mcs -langversion:5 -out:$T/t.exe -r:System.Drawing.dll,System.Windows.Forms.dll,System.Web.Extensions.dll src/*.cs tests/Tests.cs -main:Tests
 t() { mono $T/t.exe "$@"; }
-t rules; t types
+t rules; t types; t texts
 jobs=()
 # unpacking
 head -c 9000000 /dev/urandom >$T/r; cat /usr/bin/python3 /usr/bin/python3 $T/r <(head -c 60000000 /dev/zero) /usr/lib/x86_64-linux-gnu/libc.so.6 >$T/mix

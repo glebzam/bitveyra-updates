@@ -17,7 +17,7 @@ public sealed class XzReader {
     public XzReader(Stream input, int chunkSize, Action<byte[], int> sink) {
         this.input = input; this.sink = sink; outBuf = new byte[chunkSize];
     }
-    static Exception Bad() { return new InvalidDataException("Файл системы повреждён."); }
+    static Exception Bad() { return new InvalidDataException(T.R("Файл системы повреждён.")); }
 
     byte Next() {
         if (inPos == inLen) {
@@ -71,15 +71,15 @@ public sealed class XzReader {
         Skip(4);
         int p = 0;
         int flags = h[p++];
-        if ((flags & 0x3F) != 0) throw new NotSupportedException("Неизвестный способ сжатия файла системы.");
+        if ((flags & 0x3F) != 0) throw new NotSupportedException(T.R("Неизвестный способ сжатия файла системы."));
         if ((flags & 0x40) != 0) HeaderInt(h, ref p);
         if ((flags & 0x80) != 0) HeaderInt(h, ref p);
         if (HeaderInt(h, ref p) != 0x21 || HeaderInt(h, ref p) != 1 || p >= h.Length)
-            throw new NotSupportedException("Неизвестный способ сжатия файла системы.");
+            throw new NotSupportedException(T.R("Неизвестный способ сжатия файла системы."));
         int bits = h[p];
         if (bits > 40) throw Bad();
         long dict = bits == 40 ? 0xFFFFFFFFL : (long)(2 | (bits & 1)) << (bits / 2 + 11);
-        if (dict > 256L << 20) throw new NotSupportedException("Для распаковки нужно слишком много памяти.");
+        if (dict > 256L << 20) throw new NotSupportedException(T.R("Для распаковки нужно слишком много памяти."));
 
         long before = BytesRead;
         Lzma2((int)Math.Max(dict, 4096));

@@ -75,7 +75,7 @@ public sealed class SystemImage {
         foreach (string old in Directory.GetFiles(folder, "*.img.xz*")) if (old != path && old != part) File.Delete(old);
         if (File.Exists(path)) return path;
         long free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))).AvailableFreeSpace;
-        if (free < 1L << 30) throw new IOException("На компьютере мало места: для загрузки системы нужен 1 ГБ.");
+        if (free < 1L << 30) throw new IOException(T.R("На компьютере мало места: для загрузки системы нужен 1 ГБ."));
         for (int failures = 0; ; ) {
             long have = File.Exists(part) ? new FileInfo(part).Length : 0, before = have;
             try {
@@ -91,10 +91,10 @@ public sealed class SystemImage {
                         while ((n = body.Read(buf, 0, buf.Length)) > 0) {
                             if (cancelled()) throw new OperationCanceledException();
                             f.Write(buf, 0, n); have += n;
-                            progress("Скачиваю систему", have, total);
+                            progress(T.R("Скачиваю систему"), have, total);
                         }
                     }
-                    if (total > 0 && have < total) throw new WebException("Соединение прервалось.");
+                    if (total > 0 && have < total) throw new WebException(T.R("Соединение прервалось."));
                 }
                 File.Move(part, path);
                 return path;
@@ -103,14 +103,14 @@ public sealed class SystemImage {
                 if (r != null && r.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable) File.Delete(part);
                 Retry(ref failures, have > before, e, cancelled);
             } catch (IOException e) {
-                if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))).AvailableFreeSpace < 16 << 20) throw new IOException("На компьютере закончилось место.", e);
+                if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))).AvailableFreeSpace < 16 << 20) throw new IOException(T.R("На компьютере закончилось место."), e);
                 Retry(ref failures, have > before, e, cancelled);
             }
         }
     }
     static void Retry(ref int failures, bool advanced, Exception e, Func<bool> cancelled) {
         failures = advanced ? 1 : failures + 1;
-        if (failures > 5) throw new IOException("Не удалось скачать систему. Проверьте интернет и нажмите кнопку ещё раз: загрузка продолжится с того же места.", e);
+        if (failures > 5) throw new IOException(T.R("Не удалось скачать систему. Проверьте интернет и нажмите кнопку ещё раз: загрузка продолжится с того же места."), e);
         for (int i = 0; i < failures * 20; i++) { if (cancelled()) throw new OperationCanceledException(); Thread.Sleep(100); }
     }
 }

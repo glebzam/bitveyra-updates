@@ -21,30 +21,30 @@ public sealed class Fat32 {
     readonly byte[] fat;
     readonly int clusters;
 
-    static Exception Bad(string s) { return new InvalidOperationException("Загрузочный раздел записанной системы не распознан: " + s); }
+    static Exception Bad(string code) { return new InvalidOperationException(T.R("Записанная система не распознана. Нужна новая версия BitVeyra Imager.") + " (" + code + ")"); }
     static int U16(byte[] b, int o) { return b[o] | b[o + 1] << 8; }
     static uint U32(byte[] b, int o) { return BitConverter.ToUInt32(b, o); }
 
     // mbr: first sectors of the image. They are written to the card last, so take them from memory.
     public Fat32(IBlockDevice device, byte[] mbr) {
         dev = device;
-        if (mbr[510] != 0x55 || mbr[511] != 0xAA) throw Bad("нет таблицы разделов");
+        if (mbr[510] != 0x55 || mbr[511] != 0xAA) throw Bad("mbr");
         int type = mbr[446 + 4];
-        if (type != 0x0C && type != 0x0B) throw Bad("тип раздела " + type);
+        if (type != 0x0C && type != 0x0B) throw Bad("type " + type);
         start = (long)U32(mbr, 446 + 8) * 512;
         partEnd = start + (long)U32(mbr, 446 + 12) * 512;
-        if (start < mbr.Length || partEnd > dev.Length) throw Bad("границы раздела");
+        if (start < mbr.Length || partEnd > dev.Length) throw Bad("range");
         var b = ReadRange(start, 512);
         sector = U16(b, 11);
-        if (sector != 512 || b[510] != 0x55 || b[511] != 0xAA || U16(b, 22) != 0 || U16(b, 17) != 0) throw Bad("не FAT32");
+        if (sector != 512 || b[510] != 0x55 || b[511] != 0xAA || U16(b, 22) != 0 || U16(b, 17) != 0) throw Bad("fat32");
         clusterSize = b[13] * sector;
         reserved = U16(b, 14); fatCount = b[16];
         fatBytes = (long)U32(b, 36) * sector;
         rootCluster = (int)U32(b, 44); infoSector = U16(b, 48);
-        if (clusterSize == 0 || fatCount < 1 || fatCount > 2 || fatBytes <= 0 || fatBytes > 64 << 20 || (U16(b, 40) & 0x80) != 0) throw Bad("параметры FAT32");
+        if (clusterSize == 0 || fatCount < 1 || fatCount > 2 || fatBytes <= 0 || fatBytes > 64 << 20 || (U16(b, 40) & 0x80) != 0) throw Bad("fat32 layout");
         dataStart = start + reserved * sector + fatCount * fatBytes;
         long total = (long)U32(b, 32) * sector;
-        if (start + total > partEnd) throw Bad("размер FAT32");
+        if (start + total > partEnd) throw Bad("fat32 size");
         clusters = (int)Math.Min((start + total - dataStart) / clusterSize, fatBytes / 4 - 2);
         fat = ReadRange(start + reserved * sector, (int)fatBytes);
     }
@@ -65,10 +65,10 @@ public sealed class Fat32 {
         dev.Write(a, buf, buf.Length);
         var back = new byte[buf.Length];
         dev.Read(a, back, back.Length);
-        for (int i = 0; i < buf.Length; i++) if (buf[i] != back[i]) throw new InvalidOperationException("Карта сохранила настройки с ошибкой. Попробуйте другую карту.");
+        for (int i = 0; i < buf.Length; i++) if (buf[i] != back[i]) throw new InvalidOperationException(T.R("Карта сохранила настройки с ошибкой. Попробуйте другую карту."));
     }
     long At(int cluster) {
-        if (cluster < 2 || cluster >= clusters + 2) throw Bad("цепочка файла");
+        if (cluster < 2 || cluster >= clusters + 2) throw Bad("chain");
         return dataStart + (long)(cluster - 2) * clusterSize;
     }
     int Get(int c) { return (int)(U32(fat, c * 4) & 0x0FFFFFFF); }
@@ -81,7 +81,7 @@ public sealed class Fat32 {
         while (c < 0x0FFFFFF8) {
             At(c);
             r.Add(c);
-            if (r.Count > clusters) throw Bad("цикл в цепочке");
+            if (r.Count > clusters) throw Bad("loop");
             c = Get(c);
         }
         return r;
@@ -122,7 +122,7 @@ public sealed class Fat32 {
 
     public byte[] ReadFile(string name) {
         byte[] e;
-        if (Find(name, out e) < 0) throw Bad("нет файла " + name);
+        if (Find(name, out e) < 0) throw Bad("no " + name);
         int size = (int)U32(e, 28), first = U16(e, 26) | U16(e, 20) << 16, done = 0;
         var r = new byte[size];
         if (size == 0) return r;
@@ -132,20 +132,20 @@ public sealed class Fat32 {
             Buffer.BlockCopy(ReadRange(At(c), n), 0, r, done, n);
             done += n;
         }
-        if (done != size) throw Bad("размер файла " + name);
+        if (done != size) throw Bad("size of " + name);
         return r;
     }
 
     public void ReplaceFile(string name, byte[] data) {
         byte[] e;
         long entryAt = Find(name, out e);
-        if (entryAt < 0) throw Bad("нет файла " + name);
+        if (entryAt < 0) throw Bad("no " + name);
         if (data.Length == 0) throw new ArgumentException("data");
         int old = U16(e, 26) | U16(e, 20) << 16;
         int need = (data.Length + clusterSize - 1) / clusterSize;
         var fresh = new List<int>();
         for (int c = 2; c < clusters + 2 && fresh.Count < need; c++) if (Get(c) == 0) fresh.Add(c);
-        if (fresh.Count < need) throw Bad("нет места");
+        if (fresh.Count < need) throw Bad("space");
         var padded = new byte[need * clusterSize];
         Buffer.BlockCopy(data, 0, padded, 0, data.Length);
         for (int i = 0; i < need; i++) WriteRange(At(fresh[i]), padded, i * clusterSize, clusterSize);
