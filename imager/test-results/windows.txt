@@ -1,13 +1,162 @@
-exe 2293CD3C258477DC66AD1317A19365D010577B705374E4AB2AF133C1E5D08C4E
+exe BBB28ED01B74221C3450C9B893C4D6970282A67D78D50058A65CEA7F7D35CB31
+ok all 173 methods of the finished app load on this system
+app running: True
+ok 90 texts in 4 languages
+ok all 101 texts in the source are translated
+ok empty password refused
+ok password accepted
+ok Wi-Fi accepted
+ok empty password refused
+ok password accepted
+ok Wi-Fi accepted
+ok empty password refused
+ok password accepted
+ok Wi-Fi accepted
+ok empty password refused
+ok password accepted
+ok Wi-Fi accepted
+ok all texts fit at scale 1
+ok empty password refused
+ok password accepted
+ok Wi-Fi accepted
+ok empty password refused
+ok password accepted
+ok Wi-Fi accepted
+ok empty password refused
+ok password accepted
+ok Wi-Fi accepted
+ok empty password refused
+ok password accepted
+ok Wi-Fi accepted
+ok all texts fit at scale 1.5
+ok USB card reader offered
+ok built-in SD reader offered
+ok Windows disk on USB refused
+ok external USB hard disk refused
+ok internal bus 0 refused
+ok internal bus 2 refused
+ok internal bus 3 refused
+ok internal bus 8 refused
+ok internal bus 10 refused
+ok internal bus 11 refused
+ok internal bus 14 refused
+ok internal bus 15 refused
+ok internal bus 16 refused
+ok internal bus 17 refused
+ok built-in eMMC refused
+ok 4 GB card refused
+ok swapped card noticed
+ok valid settings
+ok short Wi-Fi password
+ok 64 hex digits
+ok 64 other characters
+ok cable keeps the network file
+ok short administrator password
+disk 2 bus 15 removable False | BitVeyra.DiskInfo
+ok only the virtual disk is offered
+ok its letter is shown
+ok open file on the card stops the write: Карта занята другой программой. Закройте окна с её файлами и попробуйте снова.
+ok and the card is untouched
+ok changed card refused: Карта изменилась. Выберите её ещё раз.
+https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-24/2026-12-24-raspios-trixie-arm64-lite.img.xz 69072357374f4df946173d78f7adfec745111879dabd5f0856137e4b2dc0c25b 3120562176 555581064
+disk 2 bus 15 removable False | BitVeyra.DiskInfo
+ok only the virtual disk is offered
+ok card accepted
+ok password accepted
+ok Wi-Fi accepted
+ok erasing needs the check mark
+ok writing started
+0s Looking for the latest system
+1s Downloading the system: 0%
+15s Writing the card: 0%
+60s Verifying the card: 0%
+65s Setting up BitVeyra OS: 100%
+ok the app wrote the card 
+bootfs: FAT32 528592896
+ok settings on the card
+Windows has scanned the file system and found no problems.
+No further action is required.
 
-Unhandled Exception: System.ArgumentException: The given generic instantiation was invalid.
-   at System.Runtime.CompilerServices.RuntimeHelpers._PrepareMethod(IRuntimeMethodInfo method, IntPtr* pInstantiation, Int32 cInstantiation)
-   at Tests.Types()
-   at Tests.Main(String[] a)
-types
-At D:\a\bitveyra-updates\bitveyra-updates\imager\tests\windows.ps1:12 char:39
-+ & .\t.exe types; if ($LASTEXITCODE) { throw 'types' }
-+                                       ~~~~~~~~~~~~~
-    + CategoryInfo          : OperationStopped: (types:String) [], RuntimeException
-    + FullyQualifiedErrorId : types
- 
+  528,592,896 bytes total disk space.
+          512 bytes in 1 hidden files.
+       33,792 bytes in 1 folders.
+   78,875,648 bytes in 441 files.
+  449,678,336 bytes available on disk.
+
+          512 bytes in each allocation unit.
+    1,032,408 total allocation units on disk.
+      878,278 allocation units available on disk.
+--- files of the system image
+overlays
+bcm2710-rpi-2-b.dtb
+LICENCE.broadcom
+issue.txt
+bcm2710-rpi-3-b-plus.dtb
+bcm2710-rpi-3-b.dtb
+bcm2710-rpi-cm0.dtb
+bcm2710-rpi-cm3.dtb
+bcm2710-rpi-zero-2-w.dtb
+bcm2710-rpi-zero-2.dtb
+bcm2711-rpi-4-a.dtb
+bcm2711-rpi-4-b.dtb
+bcm2711-rpi-400.dtb
+bcm2711-rpi-cm4-io.dtb
+bcm2711-rpi-cm4.dtb
+bcm2711-rpi-cm4s.dtb
+bcm2711-rpi-zero-3-w.dtb
+bcm2712-d-rpi-5-b.dtb
+bcm2712-rpi-5-b.dtb
+bcm2712-rpi-500.dtb
+bcm2712-rpi-cm5-cm4io.dtb
+bcm2712-rpi-cm5-cm5io.dtb
+bcm2712-rpi-cm5l-cm4io.dtb
+bcm2712-rpi-cm5l-cm5io.dtb
+bcm2712d0-rpi-5-b.dtb
+bootcode.bin
+cmdline.txt
+config.txt
+fixup.dat
+fixup4.dat
+fixup4cd.dat
+fixup4db.dat
+fixup4x.dat
+fixup_cd.dat
+fixup_db.dat
+fixup_x.dat
+initramfs8
+initramfs_2712
+kernel8.img
+kernel_2712.img
+meta-data
+network-config
+start.elf
+start4.elf
+start4cd.elf
+start4db.elf
+start4x.elf
+start_cd.elf
+start_db.elf
+start_x.elf
+user-data
+--- meta-data
+# This is the meta-data configuration file for cloud-init. Please refer to the
+# cloud-init documentation for more information:
+#
+# https://cloudinit.readthedocs.io/
+
+# Set the datasource mode to "local". This ensures that user-data is acted upon
+# prior to bringing up the network (because everything about the datasource is
+# assumed to be local). If you wish to use an HTTP datasource instead, you can
+# change this to "net" or override it on the kernel cmdline (see README).
+dsmode: local
+
+# Specifies the "unique" identifier of the instance. Typically in cloud-init
+# this is generated by the owning cloud and is actually unique (to some
+# degree). Here our data-source is local, so this is just a fixed string.
+# Warning: changing this will cause cloud-init to assume it is running on a
+# "new" instance, and to go through first time setup again (the value is
+# compared to a cached copy).
+instance_id: rpios-image
+--- cmdline.txt
+console=serial0,115200 console=tty1 root=PARTUUID=22d631a0-02 rootfstype=ext4 fsck.repair=yes rootwait resize
+WINDOWS TEST PASSED

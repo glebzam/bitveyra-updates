@@ -1,8 +1,8 @@
 MIME-Version: 1.0
 X-BitVeyra-Prepared: 1
-Content-Type: multipart/mixed; boundary="bitveyra_d86654c9d1994e148589c1df979f5f57"
+Content-Type: multipart/mixed; boundary="bitveyra_3f6ce76f2e754e01a83f4ca4c1cd84e7"
 
---bitveyra_d86654c9d1994e148589c1df979f5f57
+--bitveyra_3f6ce76f2e754e01a83f4ca4c1cd84e7
 Content-Type: text/cloud-config; charset=utf-8
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="bitveyra-config.yaml"
@@ -10,11 +10,11 @@ Content-Disposition: attachment; filename="bitveyra-config.yaml"
 I2Nsb3VkLWNvbmZpZwpob3N0bmFtZTogYml0dmV5cmEKbWFuYWdlX2V0Y19ob3N0czogdHJ1ZQp0
 aW1lem9uZTogRXVyb3BlL1dhcnNhdwp1c2VyczoKICAtIG5hbWU6IGJpdHZleXJhLWFkbWluCiAg
 ICBncm91cHM6IFthZG0sIHN1ZG9dCiAgICBzaGVsbDogL2Jpbi9iYXNoCiAgICBsb2NrX3Bhc3N3
-ZDogZmFsc2UKICAgIHBhc3N3ZDogJyQ2JE9pRFBiTVlLdlhLTElKM3YkZmVJWWxoMzJBdmNhNEhx
-aFpCWEdhdG96UjVaUURtS2lyZ01kQXEwbVA2ZEpwNVJ5aVhSUWxRMWNtY2dVUldIaUhBbUlwUUxl
-UGkzVVZvdTJFa2F1TTAnCiAgICBzdWRvOiAnQUxMPShBTEwpIEFMTCcKZW5hYmxlX3NzaDogZmFs
+ZDogZmFsc2UKICAgIHBhc3N3ZDogJyQ2JG1EeW9xOGlVaU9XaGx5blkkY2ttLk9pVWl0bG9BWGN2
+aDJ4M01YT041WXhTR21KbDFQQ29KSUxITnR4THhtdGhqM2w5ZGhOY0NGcnEucXVwSG1ZMC50MzR0
+N0hiLnJORm45dExKMy4nCiAgICBzdWRvOiAnQUxMPShBTEwpIEFMTCcKZW5hYmxlX3NzaDogZmFs
 c2UKc3NoX3B3YXV0aDogZmFsc2UK
---bitveyra_d86654c9d1994e148589c1df979f5f57
+--bitveyra_3f6ce76f2e754e01a83f4ca4c1cd84e7
 Content-Type: text/x-shellscript; charset=utf-8
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="bitveyra-bootstrap.sh"
@@ -1768,4 +1768,4 @@ Z2V0CkVPRgpzeXN0ZW1jdGwgZGFlbW9uLXJlbG9hZApzeXN0ZW1jdGwgZW5hYmxlIGJpdHZleXJh
 LXNldHVwLnNlcnZpY2UKIyBUaGUgbmV3IHNlcnZpY2Ugd2FpdHMgdW50aWwgY2xvdWQtZmluYWwg
 aGFzIGZpbmlzaGVkOyBkb24ndCB3YWl0IHN5bmNocm9ub3VzbHkgaGVyZS4Kc3lzdGVtY3RsIC0t
 bm8tYmxvY2sgc3RhcnQgYml0dmV5cmEtc2V0dXAuc2VydmljZQo=
---bitveyra_d86654c9d1994e148589c1df979f5f57--
+--bitveyra_3f6ce76f2e754e01a83f4ca4c1cd84e7--
